@@ -1,5 +1,5 @@
 {"updated":"
-2026-11-27T07:01:30-08:00
+2026-11-30T07:00:03-08:00
 ","resting_heart_rate":
 58
 ,"cardio_fitness":
@@ -7,12 +7,66 @@
 ,"cardio_recovery":
 27.87940116623478
 ,"steps":
-8970.71428571429
+10154.1428571429
 ,"active_energy_kcal":
-322.11975
+434.0605
 ,"walking_heart_rate_avg":
 89.5
-,"workouts":[{"type":"Walking
+,"workouts":[{"type":"Traditional Strength Training
+
+","start":"Nov 29, 2026 at 12:07 PM
+
+","duration_min":65.9
+
+,"calories":301 kcal
+
+}
+{"type":"Walking
+
+","start":"Nov 28, 2026 at 4:46 PM
+
+","duration_min":35.6
+
+,"calories":109 kcal
+
+}
+{"type":"Traditional Strength Training
+
+","start":"Nov 28, 2026 at 4:24 PM
+
+","duration_min":16.5
+
+,"calories":97 kcal
+
+}
+{"type":"Walking
+
+","start":"Nov 27, 2026 at 3:21 PM
+
+","duration_min":80.6
+
+,"calories":355 kcal
+
+}
+{"type":"Traditional Strength Training
+
+","start":"Nov 27, 2026 at 11:33 AM
+
+","duration_min":37.6
+
+,"calories":230 kcal
+
+}
+{"type":"Walking
+
+","start":"Nov 27, 2026 at 9:21 AM
+
+","duration_min":89.3
+
+,"calories":381 kcal
+
+}
+{"type":"Walking
 
 ","start":"Nov 26, 2026 at 4:01 PM
 
@@ -407,68 +461,14 @@
 
 ,"calories":406 kcal
 
-}
-{"type":"Traditional Strength Training
-
-","start":"Oct 11, 2026 at 3:55 PM
-
-","duration_min":121.2
-
-,"calories":587 kcal
-
-}
-{"type":"Walking
-
-","start":"Oct 10, 2026 at 2:30 PM
-
-","duration_min":67.5
-
-,"calories":439 kcal
-
-}
-{"type":"Walking
-
-","start":"Oct 9, 2026 at 9:07 PM
-
-","duration_min":50.6
-
-,"calories":133 kcal
-
-}
-{"type":"Walking
-
-","start":"Oct 7, 2026 at 7:41 PM
-
-","duration_min":36.9
-
-,"calories":121 kcal
-
-}
-{"type":"Traditional Strength Training
-
-","start":"Oct 5, 2026 at 8:02 PM
-
-","duration_min":36.2
-
-,"calories":216 kcal
-
-}
-{"type":"Traditional Strength Training
-
-","start":"Oct 1, 2026 at 8:23 PM
-
-","duration_min":27.7
-
-,"calories":170 kcal
-
 }]
 ,"weight_entries": []
 ,"body_fat_pct": 
 ,"lean_body_mass_lbs": 
 ,"waist_circumference_in": 35
 
-,"rhr_12m":60,"rhr_6m":64,"rhr_3m":
-,"vo2_12m":39.92,"vo2_6m":40.22,"vo2_3m":
+,"rhr_12m":56,"rhr_6m":54,"rhr_3m":
+,"vo2_12m":39.92,"vo2_6m":40.25,"vo2_3m":
 ,"rec_12m":29.53859668058604,"rec_6m":27.08218130218476,"rec_3m":
 
 }
