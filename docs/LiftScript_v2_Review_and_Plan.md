@@ -2,9 +2,9 @@
 
 Reviewed v1.48 (commit 694a147) on November 19, 2026. No app code changed in this run.
 
-## Where things stand (November 27, 2026)
+## Where things stand (December 1, 2026)
 
-**Live version: v2.1f.** The authoritative technical reference is
+**Live version: v2.1g.** The authoritative technical reference is
 `docs/Master_documentation.md` in the repo (and its copy in the project).
 
 | Version | Date | What it did |
@@ -17,6 +17,7 @@ Reviewed v1.48 (commit 694a147) on November 19, 2026. No app code changed in thi
 | v2.1d | Nov 27 | Plans the region trained longest ago; fixed a leg day repeating three days after the last |
 | v2.1e | Nov 27 | Leg press set as the preferred quad lift, so leg days in Gym mode lead with it |
 | v2.1f | Nov 27 | Accessories rotate through your three most-used options; main lifts stay fixed |
+| v2.1g | Dec 1 | No region offered within 48 hours of training it (Reroll too); one lift no longer marks a region done; a muscle 3 to 8 weeks untrained leads and is listed first |
 
 **Decisions made along the way**
 - Four lifts per session, expecting about one to be dropped.
@@ -48,6 +49,10 @@ follow-through per lift can be measured, then rank on that.
 
 **Next**
 1. Use the app for about four weeks without tuning (to roughly December 25).
+   v2.1g (Dec 1) fixed errors Jon spotted; it does not reset the window.
+   At the review, check whether the overdue lift listed first (glutes, via
+   hip thrust) actually gets done, and whether leg days now come too often.
+   Repertoire widening (lifts not done in 90 days) is deferred to this review.
 2. Then rerun `tools/backtest.js` on the new sessions. The numbers to beat:
    prescribed load with reps met 36%; share of each plan done 15%; first plan
    covers the muscles trained 47%.

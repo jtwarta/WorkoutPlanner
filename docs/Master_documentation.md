@@ -1,6 +1,6 @@
 # LiftScript — Master Documentation
 
-**Version: v2.1f** · **Reconstructed July 10, 2026 · updated to v2.1f November 27, 2026**
+**Version: v2.1g** · **Reconstructed July 10, 2026 · updated to v2.1g December 1, 2026**
 
 > **Provenance note:** the original `Master_documentation.md` (last at v1.34 +
 > pending v1.35–v1.39 deltas) was deleted from the project before patching. This
@@ -399,8 +399,20 @@ only, not for picking lifts. `COMPOUND_ANCHORS` was removed in v2.0.
   the single most overdue large muscle: on Nov 27, 2026 it planned legs again
   three days after a leg day because glutes were 21 days out, while back was
   11 days out. Jon caught it from the Today screen.)
-  **Reroll steps to the next region**; after a full cycle it also rotates
-  the lifts through the five most-used per muscle.
+  **Region choice (v2.1g, supersedes the ranking above):** a region with any
+  large muscle trained under 48 hours ago (`REST_DAYS` 2) is left out,
+  Reroll included, unless every region is resting (the old guard was only
+  "trained today", so Reroll offered yesterday's region). Eligible regions
+  rank by the mean days since their large muscles were trained, each capped
+  at `REGION_DAYS_CAP` (10), so a one-lift session (a lone leg press on
+  Nov 29) no longer marks the whole region as done. A large muscle 21 to 60
+  days untrained (`NEGLECT_DAYS`) leads its region and its lift is listed
+  first, with the reason line "Glutes are 25 days out, so they go first."
+  Reason: Jon drops the last-listed lift, and glutes and calves sat in the
+  tail slots of every leg day without being done. Replay: first plan
+  matching logged lifts 19% to 22%, share of the plan done 16% to 18%.
+  **Reroll steps to the next eligible region**; after a full cycle it also
+  rotates the lifts through the five most-used per muscle.
 - **Slots** (`planSessionSlots`): the region's large muscles, most overdue
   first, one lift each; if the region has fewer than three large muscles the
   lead muscle gets a second lift; then small muscles of the region and core,
@@ -722,6 +734,7 @@ cross-references.
 
 | Version | Key changes |
 |---|---|
+| v2.1g | 48-hour region rest (Reroll too); regions ranked by mean days of their large muscles; a large muscle 21 to 60 days out leads and is listed first |
 | v2.1f | Accessory rotation: non-main slots cycle through the three most-used lifts (done twice or more in 90 days), least recent first |
 | v2.1e | `PREFERRED_LIFTS`: Leg Press (Machine) leads quads in Gym mode (use-based ranking kept picking goblet squats) |
 | v2.1d | Region order by how long ago the region was trained, not by its single most overdue muscle; replay same-muscle match of the first plan 37% to 47% |

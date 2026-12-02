@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 
 <!--
+  LiftScript v2.1g
+  Changes from v2.1f (v2.1g - region choice and neglected muscles):
+  - 48-hour rest: a region with any large muscle trained under 48 hours ago
+    is not offered (Reroll included) unless every region is resting.
+  - A region is ranked by the mean days since its large muscles were
+    trained (each capped at 10), not by its freshest one, so a single-lift
+    session (one leg press) no longer marks the whole region as done.
+  - A large muscle 21 to 60 days untrained leads its region and its lift is
+    listed first, since the last-listed lift is the one usually dropped.
+
   LiftScript v2.1f
   Changes from v2.1e (v2.1f - accessory rotation): the main lift for a large
   muscle stays the most-used (or preferred, or stalled) one. All other slots
@@ -977,7 +987,7 @@ margin-top: 4px;
     <div class="header">
       <div class="hdr-id">
         <h1>LiftScript</h1>
-        <div class="subtitle" id="last-updated">v2.1f</div>
+        <div class="subtitle" id="last-updated">v2.1g</div>
       </div>
       <button id="header-refresh-btn" class="hdr-btn" onclick="refreshData()" title="Refresh data" aria-label="Refresh data from Hevy and health">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="none" style="display:block;">
@@ -3843,6 +3853,9 @@ function clearSessionEdits() { _sessionSwaps = {}; _sessionSkips = {}; _sessionB
 // has just decided to start doing).
 const ROTATE_TOP = 3;       // v2.1f: accessory slots rotate through this many of your most-used lifts
 const ROTATE_MIN_USES = 2;  // ...counting only lifts done at least this often in 90 days
+const REST_DAYS = 2;          // v2.1g: a region with a large muscle trained under this many days ago is resting
+const REGION_DAYS_CAP = 10;   // v2.1g: cap per muscle when averaging a region's days since training
+const NEGLECT_DAYS = 21;      // v2.1g: a large muscle this long untrained (up to 60) leads its region
 const PREFERRED_LIFTS = {
   quads: 'Leg Press (Machine)', // replaces barbell back squats (Nov 22, 2026)
 };
@@ -3891,17 +3904,31 @@ function planSessionSlots(recs, n) {
   // muscle (glutes at 21 days) pulled a whole leg day back three days after
   // the last one. Ties go to the higher score. Reroll steps to the next
   // region ("not today"); after a full cycle it also rotates the lifts.
-  const regionLast = {};
+  // v2.1g: regions with a large muscle trained under 48 hours ago are left
+  // out (the old guard was 24 hours, so Reroll offered yesterday's region).
+  // The rest rank by the mean days since their large muscles were trained,
+  // each capped, so one lift does not mark a whole region as done.
+  const regionDays = {};
+  const regionRest = {};
   const regionTop = {};
   recs.forEach(function(r) {
     const rg = regionOf(r.key);
     if (!rg || tierOf(r.key) > 2) return;
     const d = (r.daysSince === Infinity || r.daysSince == null) ? 9999 : r.daysSince;
-    if (regionLast[rg] === undefined || d < regionLast[rg]) regionLast[rg] = d;
+    (regionDays[rg] = regionDays[rg] || []).push(Math.min(d, REGION_DAYS_CAP));
+    if (d < REST_DAYS) regionRest[rg] = true;
     if (r.score >= 0 && (regionTop[rg] === undefined || r.score > regionTop[rg])) regionTop[rg] = r.score;
   });
-  const regionOrder = Object.keys(regionTop).sort(function(a, b) {
-    return (regionLast[b] - regionLast[a]) || (regionTop[b] - regionTop[a]);
+  const regionMean = function(rg) {
+    const a = regionDays[rg] || [];
+    let t = 0; a.forEach(function(x) { t += x; });
+    return a.length ? t / a.length : 0;
+  };
+  let eligible = Object.keys(regionTop);
+  const fresh = eligible.filter(function(rg) { return !regionRest[rg]; });
+  if (fresh.length > 0) eligible = fresh;
+  const regionOrder = eligible.sort(function(a, b) {
+    return (regionMean(b) - regionMean(a)) || (regionTop[b] - regionTop[a]);
   });
   let region = null;
   let rot = 0;
@@ -3915,7 +3942,13 @@ function planSessionSlots(recs, n) {
     rot = Math.floor(_liftRerollOffset / regionOrder.length);
   }
   const members = SESSION_REGIONS[region];
-  const bigs = ok.filter(function(r) { return members.indexOf(r.key) !== -1 && tierOf(r.key) <= 2; }).map(function(r) { return r.key; });
+  // v2.1g: a large muscle 21 to 60 days untrained goes first (most overdue first)
+  const isNeglected = function(r) { return r.daysSince >= NEGLECT_DAYS && r.daysSince <= 60; };
+  const bigRecs = ok.filter(function(r) { return members.indexOf(r.key) !== -1 && tierOf(r.key) <= 2; });
+  const bigs = bigRecs.filter(isNeglected).sort(function(a, b) { return b.daysSince - a.daysSince; })
+    .concat(bigRecs.filter(function(r) { return !isNeglected(r); }))
+    .map(function(r) { return r.key; });
+  const neglectedLead = custom.length === 0 && bigRecs.some(function(r) { return isNeglected(r) && r.key === bigs[0]; });
   // Small muscles and core fill the last slots, most overdue first. One you
   // have not trained in 60 days goes to the back of that line: it stays
   // visible as due on the Muscles tab, but is not pushed into every session.
@@ -3931,7 +3964,7 @@ function planSessionSlots(recs, n) {
   if (bigs.length > 0 && bigs.length < 3 && count(bigs[0]) < 2) order.push(bigs[0]);
   smalls.forEach(function(k) { if (count(k) === 0) order.push(k); });
   bigs.forEach(function(k) { if (count(k) < 2) order.push(k); }); // only reached when the list is still short
-  return { region: region, leadMuscle: order[0] || null, slots: order.slice(0, n), rot: rot };
+  return { region: region, leadMuscle: order[0] || null, slots: order.slice(0, n), rot: rot, neglectedLead: neglectedLead };
 }
 
 function buildTimedSession(recs, prefs) {
@@ -4007,7 +4040,13 @@ function buildTimedSession(recs, prefs) {
   session.sort(function(a, b) {
     return getExerciseDemandRank(a.name) - getExerciseDemandRank(b.name);
   });
-  return { exercises: session, totalSec: totalSec, conflictLog: [], big5InSession: big5, region: plan.region, leadMuscle: plan.leadMuscle, skipped: skipped };
+  // v2.1g: an overdue lead muscle is listed first (priority principle; the
+  // last-listed lift is the one that usually gets dropped)
+  if (plan.neglectedLead) {
+    const li = session.findIndex(function(e) { return e.lead; });
+    if (li > 0) session.unshift(session.splice(li, 1)[0]);
+  }
+  return { exercises: session, neglectedLead: !!plan.neglectedLead, totalSec: totalSec, conflictLog: [], big5InSession: big5, region: plan.region, leadMuscle: plan.leadMuscle, skipped: skipped };
 }
 
 // Store for Send to Hevy feature
@@ -4513,7 +4552,7 @@ function renderTimedSession(recs) {
     var ln = lr.name;
     reason = REGION_NAMES[built.region] + '. ' + (lr.daysSince === Infinity
       ? 'No ' + ln.toLowerCase() + ' work on record.'
-      : ln + (/s$/.test(ln) ? ' are ' : ' is ') + lr.daysSince + (lr.daysSince === 1 ? ' day' : ' days') + ' out.');
+      : ln + (/s$/.test(ln) ? ' are ' : ' is ') + lr.daysSince + (lr.daysSince === 1 ? ' day' : ' days') + ' out' + (built.neglectedLead ? ', so ' + (/s$/.test(ln) ? 'they go' : 'it goes') + ' first.' : '.'));
   }
   if (reason) heroHtml += '<div class="td-cap" style="margin-top:2px;">' + reason + '</div>';
   if (_consecutiveTrainDays >= 3) {
@@ -7271,7 +7310,7 @@ function renderDashboard(workouts, opts) {
   const syncColor = (hevyStatus === 'error' || healthStatus === 'missing') ? C.ember
     : (healthStatus === 'stale') ? C.resin : C.lichen; // v1.43
   document.getElementById('last-updated').innerHTML =
-    `v2.1f, ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ')} <span id="sync-dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${syncColor};margin-left:4px;vertical-align:middle;position:relative;top:-1px;"></span>`;
+    `v2.1g, ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ')} <span id="sync-dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${syncColor};margin-left:4px;vertical-align:middle;position:relative;top:-1px;"></span>`;
 
   // Populate globals BEFORE renderTimedSession so lifted-today detection works
   heatmapDayWorkouts = pp.heatmapDayWorkouts || {};
