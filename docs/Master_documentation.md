@@ -1,6 +1,6 @@
 # LiftScript — Master Documentation
 
-**Version: v2.1g** · **Reconstructed July 10, 2026 · updated to v2.1g December 1, 2026**
+**Version: v2.1h** · **Reconstructed July 10, 2026 · updated to v2.1h December 5, 2026**
 
 > **Provenance note:** the original `Master_documentation.md` (last at v1.34 +
 > pending v1.35–v1.39 deltas) was deleted from the project before patching. This
@@ -636,6 +636,16 @@ recovered. Everything technical they may have covered is folded into
   held (`holdKg`), otherwise the prescribed lb converted with the kg ceiling
   per the §5 truncation quirk; no 5 lb rounding. Notes field: `back-off`
   (v2.1) and/or `per hand`/`per side`.
+- **Open in Hevy (v2.1h):** about 0.9 s after a successful send the button is
+  replaced by an "Open in Hevy" link to `https://hevy.com/routine/<id>` (id
+  from the POST/PUT response, else the one stored in `hevy_routine_id`).
+  hevy.com's apple-app-site-association lists `/routine/*` for
+  `com.hevyapp.hevy` (checked on Apple's CDN, Dec 5, 2026), and the URL with
+  the API routine id resolves to "LiftScript Daily", so one tap opens Hevy on
+  the routine. Not opened automatically: iOS gives a universal link to the
+  app only on a user tap, and a scripted redirect would load hevy.com inside
+  the standalone PWA, which has no back button. The link goes away when the
+  Today list is rebuilt (reroll, edit, background sync).
 
 ## 27. iOS Shortcut: HealthKit Export Behavior
 
@@ -734,6 +744,7 @@ cross-references.
 
 | Version | Key changes |
 |---|---|
+| v2.1h | After a send, the button becomes "Open in Hevy" (universal link to the routine) |
 | v2.1g | 48-hour region rest (Reroll too); regions ranked by mean days of their large muscles; a large muscle 21 to 60 days out leads and is listed first |
 | v2.1f | Accessory rotation: non-main slots cycle through the three most-used lifts (done twice or more in 90 days), least recent first |
 | v2.1e | `PREFERRED_LIFTS`: Leg Press (Machine) leads quads in Gym mode (use-based ranking kept picking goblet squats) |

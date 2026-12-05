@@ -2,9 +2,9 @@
 
 Reviewed v1.48 (commit 694a147) on November 19, 2026. No app code changed in this run.
 
-## Where things stand (December 1, 2026)
+## Where things stand (December 5, 2026)
 
-**Live version: v2.1g.** The authoritative technical reference is
+**Live version: v2.1h.** The authoritative technical reference is
 `docs/Master_documentation.md` in the repo (and its copy in the project).
 
 | Version | Date | What it did |
@@ -18,6 +18,7 @@ Reviewed v1.48 (commit 694a147) on November 19, 2026. No app code changed in thi
 | v2.1e | Nov 27 | Leg press set as the preferred quad lift, so leg days in Gym mode lead with it |
 | v2.1f | Nov 27 | Accessories rotate through your three most-used options; main lifts stay fixed |
 | v2.1g | Dec 1 | No region offered within 48 hours of training it (Reroll too); one lift no longer marks a region done; a muscle 3 to 8 weeks untrained leads and is listed first |
+| v2.1h | Dec 5 | After Send, the button becomes Open in Hevy and opens the routine in the app |
 
 **Decisions made along the way**
 - Four lifts per session, expecting about one to be dropped.

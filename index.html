@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 
 <!--
+  LiftScript v2.1h
+  Changes from v2.1g (v2.1h - open in Hevy): after a successful send the
+  button becomes "Open in Hevy", a link to https://hevy.com/routine/<id>.
+  hevy.com lists /routine/* as a universal link for the Hevy app (Apple's
+  app-site-association CDN, checked Dec 5, 2026), so one tap opens Hevy on
+  the LiftScript Daily routine. It is not opened automatically: iOS only
+  hands a universal link to the app on a user tap, and a scripted redirect
+  would load hevy.com inside the home-screen app, which has no back button.
+
   LiftScript v2.1g
   Changes from v2.1f (v2.1g - region choice and neglected muscles):
   - 48-hour rest: a region with any large muscle trained under 48 hours ago
@@ -987,7 +996,7 @@ margin-top: 4px;
     <div class="header">
       <div class="hdr-id">
         <h1>LiftScript</h1>
-        <div class="subtitle" id="last-updated">v2.1g</div>
+        <div class="subtitle" id="last-updated">v2.1h</div>
       </div>
       <button id="header-refresh-btn" class="hdr-btn" onclick="refreshData()" title="Refresh data" aria-label="Refresh data from Hevy and health">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="none" style="display:block;">
@@ -4462,10 +4471,13 @@ async function sendSessionToHevy() {
     }
 
     if (resp.ok) {
-      var result = await resp.json();
-      if (result && result.routine && result.routine.id) {
-        Storage.set('hevy_routine_id', result.routine.id);
-      }
+      var result = null;
+      try { result = await resp.json(); } catch (_) {}
+      // POST and PUT may return the routine as an object or a one-item array
+      var ro = result && result.routine;
+      if (Array.isArray(ro)) ro = ro[0];
+      var sentId = (ro && ro.id) || existingId || null;
+      if (sentId) Storage.set('hevy_routine_id', sentId);
       var skipMsg = unresolvedNames.length > 0
         ? ' (skipped ' + unresolvedNames.length + ': ' + unresolvedNames.join(', ') + ')'
         : '';
@@ -4473,7 +4485,8 @@ async function sendSessionToHevy() {
       showToast('\u2714 \"' + routineTitle + '\" ' + verb + ' in Hevy!' + skipMsg, false);
       hapticDouble(); // v1.44
       setSendBtnState(btn, 'sent');
-      setTimeout(function() { setSendBtnState(btn, 'idle', origHTML); }, 10000);
+      // v2.1h: one tap opens Hevy on the routine (universal link)
+      setTimeout(function() { showOpenInHevy(btn, sentId, origHTML); }, 900);
     } else {
       var errBody = '';
       try { errBody = await resp.text(); } catch(_) {}
@@ -6880,6 +6893,21 @@ function rxParts(p) {
 function todayChipLabel(def, v) {
   return def.label(v);
 }
+// v2.1h: replace the sent button with a link that opens the routine in Hevy.
+// hevy.com/routine/* is a universal link for the Hevy app; a tap opens the
+// app directly. The id falls back to the last one stored.
+function showOpenInHevy(btn, routineId, origHTML) {
+  if (!btn || !btn.parentNode) return;
+  var a = document.createElement('a');
+  a.id = 'open-in-hevy-link';
+  a.className = 'send-btn';
+  a.href = 'https://hevy.com/routine/' + encodeURIComponent(routineId || Storage.get('hevy_routine_id') || '');
+  a.textContent = 'Open in Hevy';
+  a.setAttribute('style', 'display:flex;align-items:center;justify-content:center;text-decoration:none;background:#EAD7BC;color:#17120F;');
+  a.addEventListener('click', function() { try { hapticDouble(); } catch (_) {} });
+  btn.parentNode.replaceChild(a, btn);
+  motion(a, [{ opacity: 0.6 }, { opacity: 1 }], MOTION.fast, MOTION.settle);
+}
 function setSendBtnState(btn, state, origHTML) {
   if (!btn) return;
   if (state === 'sending') {
@@ -7310,7 +7338,7 @@ function renderDashboard(workouts, opts) {
   const syncColor = (hevyStatus === 'error' || healthStatus === 'missing') ? C.ember
     : (healthStatus === 'stale') ? C.resin : C.lichen; // v1.43
   document.getElementById('last-updated').innerHTML =
-    `v2.1g, ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ')} <span id="sync-dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${syncColor};margin-left:4px;vertical-align:middle;position:relative;top:-1px;"></span>`;
+    `v2.1h, ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ')} <span id="sync-dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${syncColor};margin-left:4px;vertical-align:middle;position:relative;top:-1px;"></span>`;
 
   // Populate globals BEFORE renderTimedSession so lifted-today detection works
   heatmapDayWorkouts = pp.heatmapDayWorkouts || {};
