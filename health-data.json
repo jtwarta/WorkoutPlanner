@@ -1,5 +1,5 @@
 {"updated":"
-2026-12-02T07:00:03-08:00
+2026-12-07T07:00:05-08:00
 ","resting_heart_rate":
 58
 ,"cardio_fitness":
@@ -7,12 +7,48 @@
 ,"cardio_recovery":
 27.87940116623478
 ,"steps":
-9791.85714285714
+8268.75
 ,"active_energy_kcal":
-407.0838
+234.85925
 ,"walking_heart_rate_avg":
 89.5
 ,"workouts":[{"type":"Traditional Strength Training
+
+","start":"Dec 6, 2026 at 10:34 AM
+
+","duration_min":28.8
+
+,"calories":148 kcal
+
+}
+{"type":"Traditional Strength Training
+
+","start":"Dec 5, 2026 at 3:00 PM
+
+","duration_min":63.3
+
+,"calories":346 kcal
+
+}
+{"type":"Walking
+
+","start":"Dec 5, 2026 at 1:28 PM
+
+","duration_min":79.2
+
+,"calories":142 kcal
+
+}
+{"type":"Traditional Strength Training
+
+","start":"Dec 3, 2026 at 7:57 PM
+
+","duration_min":19.7
+
+,"calories":104 kcal
+
+}
+{"type":"Traditional Strength Training
 
 ","start":"Nov 30, 2026 at 7:57 PM
 
@@ -425,50 +461,14 @@
 
 ,"calories":139 kcal
 
-}
-{"type":"Walking
-
-","start":"Oct 15, 2026 at 5:53 PM
-
-","duration_min":59
-
-,"calories":317 kcal
-
-}
-{"type":"Walking
-
-","start":"Oct 14, 2026 at 4:14 PM
-
-","duration_min":68
-
-,"calories":331 kcal
-
-}
-{"type":"Walking
-
-","start":"Oct 13, 2026 at 7:51 PM
-
-","duration_min":125.2
-
-,"calories":251 kcal
-
-}
-{"type":"Traditional Strength Training
-
-","start":"Oct 13, 2026 at 11:37 AM
-
-","duration_min":41.7
-
-,"calories":204 kcal
-
 }]
 ,"weight_entries": []
 ,"body_fat_pct": 
 ,"lean_body_mass_lbs": 
 ,"waist_circumference_in": 35
 
-,"rhr_12m":59,"rhr_6m":57,"rhr_3m":
-,"vo2_12m":39.92,"vo2_6m":39.45,"vo2_3m":
-,"rec_12m":29.53859668058604,"rec_6m":27.08218130218476,"rec_3m":
+,"rhr_12m":58,"rhr_6m":55,"rhr_3m":
+,"vo2_12m":38.06,"vo2_6m":39.3,"vo2_3m":
+,"rec_12m":29.84074918545938,"rec_6m":27.00268262680843,"rec_3m":
 
 }
