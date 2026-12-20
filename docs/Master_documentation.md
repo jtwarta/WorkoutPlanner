@@ -1,6 +1,6 @@
 # LiftScript — Master Documentation
 
-**Version: v2.1h** · **Reconstructed July 10, 2026 · updated to v2.1h December 5, 2026**
+**Version: v2.1i** · **Reconstructed July 10, 2026 · updated to v2.1i December 19, 2026**
 
 > **Provenance note:** the original `Master_documentation.md` (last at v1.34 +
 > pending v1.35–v1.39 deltas) was deleted from the project before patching. This

@@ -51,7 +51,8 @@ follow-through per lift can be measured, then rank on that.
 
 **Next**
 1. Use the app for about four weeks without tuning (to roughly December 25).
-   v2.1g (Dec 1) fixed errors Jon spotted; it does not reset the window.
+   v2.1g (Dec 1) and v2.1i (Dec 19) fixed errors Jon spotted; they do not
+   reset the window.
    At the review, check whether the overdue lift listed first (glutes, via
    hip thrust) actually gets done, and whether leg days now come too often.
    Repertoire widening (lifts not done in 90 days) is deferred to this review.
