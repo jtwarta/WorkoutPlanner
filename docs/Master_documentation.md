@@ -411,6 +411,18 @@ only, not for picking lifts. `COMPOUND_ANCHORS` was removed in v2.0.
   Reason: Jon drops the last-listed lift, and glutes and calves sat in the
   tail slots of every leg day without being done. Replay: first plan
   matching logged lifts 19% to 22%, share of the plan done 16% to 18%.
+  **Region order (v2.1i, supersedes the mean ranking):** eligible regions
+  rank by calendar days since their last real session
+  (`regionSessionAges`: `REGION_SESSION_LIFTS`, two or more of the region's
+  lifts on one day; a lone lift does not count). The capped mean and then
+  the score only break ties. Reason: on Dec 19, 2026 the mean put legs
+  (glutes 15 days, capped at 10, quads and hamstrings 2: mean 4.7) ahead of
+  push (chest and shoulders 3) although the sessions ran push Dec 15, legs
+  Dec 16, pull Dec 17. Replay of 70 sessions since June 20: the first plan
+  is the region trained longest ago 48 to 59 times, a recently trained
+  region comes back early 7 to 1 times, plan matches the region he then
+  trained 40 to 39. The 48-hour rest and the neglected-muscle lead are
+  unchanged.
   **Reroll steps to the next eligible region**; after a full cycle it also
   rotates the lifts through the five most-used per muscle.
 - **Slots** (`planSessionSlots`): the region's large muscles, most overdue
@@ -744,6 +756,7 @@ cross-references.
 
 | Version | Key changes |
 |---|---|
+| v2.1i | Regions rank by days since their last real session (two or more of the region's lifts in a day); the mean of muscle days is a tie-break only |
 | v2.1h | After a send, the button becomes "Open in Hevy" (universal link to the routine) |
 | v2.1g | 48-hour region rest (Reroll too); regions ranked by mean days of their large muscles; a large muscle 21 to 60 days out leads and is listed first |
 | v2.1f | Accessory rotation: non-main slots cycle through the three most-used lifts (done twice or more in 90 days), least recent first |

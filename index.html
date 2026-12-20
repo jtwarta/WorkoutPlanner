@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 
 <!--
+  LiftScript v2.1i
+  Changes from v2.1h (v2.1i - region rotation): regions now rank by how long
+  ago each one had a real session (REGION_SESSION_LIFTS, two or more of its
+  lifts on one day). The v2.1g mean of days since each large muscle let one
+  lagging muscle pull its region forward: on Dec 19, 2026 glutes at 15 days
+  (capped at 10) gave legs a mean of 4.7 against push at 3.0, so legs came
+  up again although push was the region trained longest ago. The mean and
+  the score are now tie-breaks only. The 48-hour rest and the neglected
+  muscle lead are unchanged.
+
   LiftScript v2.1h
   Changes from v2.1g (v2.1h - open in Hevy): after a successful send the
   button becomes "Open in Hevy", a link to https://hevy.com/routine/<id>.
@@ -996,7 +1006,7 @@ margin-top: 4px;
     <div class="header">
       <div class="hdr-id">
         <h1>LiftScript</h1>
-        <div class="subtitle" id="last-updated">v2.1h</div>
+        <div class="subtitle" id="last-updated">v2.1i</div>
       </div>
       <button id="header-refresh-btn" class="hdr-btn" onclick="refreshData()" title="Refresh data" aria-label="Refresh data from Hevy and health">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="none" style="display:block;">
@@ -3864,6 +3874,7 @@ const ROTATE_TOP = 3;       // v2.1f: accessory slots rotate through this many o
 const ROTATE_MIN_USES = 2;  // ...counting only lifts done at least this often in 90 days
 const REST_DAYS = 2;          // v2.1g: a region with a large muscle trained under this many days ago is resting
 const REGION_DAYS_CAP = 10;   // v2.1g: cap per muscle when averaging a region's days since training
+const REGION_SESSION_LIFTS = 2; // v2.1i: this many of a region's lifts on one day count as a session for it
 const NEGLECT_DAYS = 21;      // v2.1g: a large muscle this long untrained (up to 60) leads its region
 const PREFERRED_LIFTS = {
   quads: 'Leg Press (Machine)', // replaces barbell back squats (Nov 22, 2026)
@@ -3903,6 +3914,37 @@ function liftCandidates(muscleKey, prefs) {
   return out;
 }
 
+// v2.1i: calendar days since each region last had a real session, meaning
+// REGION_SESSION_LIFTS or more of its lifts logged on one day. A lone lift
+// (one leg press, a back extension on a pull day) does not count. A region
+// with no such day gets 9999.
+function regionSessionAges() {
+  const perDay = {};
+  for (const name in exerciseHistory) {
+    const rg = regionOf(classifyExercise(name).primary);
+    if (!rg) continue;
+    const seen = {};
+    for (const d of (exerciseHistory[name].dates || [])) {
+      if (seen[d]) continue;
+      seen[d] = true;
+      const k = rg + '|' + d;
+      perDay[k] = (perDay[k] || 0) + 1;
+    }
+  }
+  const last = {};
+  for (const k in perDay) {
+    if (perDay[k] < REGION_SESSION_LIFTS) continue;
+    const parts = k.split('|');
+    if (!last[parts[0]] || parts[1] > last[parts[0]]) last[parts[0]] = parts[1];
+  }
+  const today = new Date(localDateStr(new Date()) + 'T12:00:00');
+  const ages = {};
+  for (const rg in SESSION_REGIONS) {
+    ages[rg] = last[rg] ? Math.round((today - new Date(last[rg] + 'T12:00:00')) / 86400000) : 9999;
+  }
+  return ages;
+}
+
 function planSessionSlots(recs, n) {
   const tierOf = function(k) { return (MUSCLE_GROUPS[k] && MUSCLE_GROUPS[k].tier) || 3; };
   const ok = recs.filter(function(r) { return r.score >= 0; });
@@ -3933,11 +3975,15 @@ function planSessionSlots(recs, n) {
     let t = 0; a.forEach(function(x) { t += x; });
     return a.length ? t / a.length : 0;
   };
+  // v2.1i: the region whose last real session is oldest comes first. The
+  // mean above let one lagging muscle (glutes at 15 days) bring legs back
+  // ahead of a push day that was further in the past; it now only breaks ties.
+  const regionAge = regionSessionAges();
   let eligible = Object.keys(regionTop);
   const fresh = eligible.filter(function(rg) { return !regionRest[rg]; });
   if (fresh.length > 0) eligible = fresh;
   const regionOrder = eligible.sort(function(a, b) {
-    return (regionMean(b) - regionMean(a)) || (regionTop[b] - regionTop[a]);
+    return (regionAge[b] - regionAge[a]) || (regionMean(b) - regionMean(a)) || (regionTop[b] - regionTop[a]);
   });
   let region = null;
   let rot = 0;
@@ -7338,7 +7384,7 @@ function renderDashboard(workouts, opts) {
   const syncColor = (hevyStatus === 'error' || healthStatus === 'missing') ? C.ember
     : (healthStatus === 'stale') ? C.resin : C.lichen; // v1.43
   document.getElementById('last-updated').innerHTML =
-    `v2.1h, ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ')} <span id="sync-dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${syncColor};margin-left:4px;vertical-align:middle;position:relative;top:-1px;"></span>`;
+    `v2.1i, ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ')} <span id="sync-dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${syncColor};margin-left:4px;vertical-align:middle;position:relative;top:-1px;"></span>`;
 
   // Populate globals BEFORE renderTimedSession so lifted-today detection works
   heatmapDayWorkouts = pp.heatmapDayWorkouts || {};
