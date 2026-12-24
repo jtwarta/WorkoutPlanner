@@ -1,5 +1,5 @@
 {"updated":"
-2026-12-23T07:00:37-08:00
+2026-12-24T07:00:01-08:00
 ","resting_heart_rate":
 58
 ,"cardio_fitness":
@@ -7,9 +7,9 @@
 ,"cardio_recovery":
 27.87940116623478
 ,"steps":
-7430.14285714286
+7038.42857142857
 ,"active_energy_kcal":
-382.655000000001
+473.576333333334
 ,"walking_heart_rate_avg":
 89.5
 ,"workouts":[{"type":"Traditional Strength Training
@@ -467,7 +467,7 @@
 ,"lean_body_mass_lbs": 
 ,"waist_circumference_in": 35
 
-,"rhr_12m":57,"rhr_6m":60,"rhr_3m":
+,"rhr_12m":57,"rhr_6m":52,"rhr_3m":
 ,"vo2_12m":37.42,"vo2_6m":39.36,"vo2_3m":
 ,"rec_12m":29.84074918545938,"rec_6m":27.87940116623478,"rec_3m":
 
